@@ -1,0 +1,659 @@
+<title>Norsk Qwen3.8-27B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+
+<style>
+:root{
+  --ground:#FAFBFC; --raised:#FFFFFF; --sunk:#F1F4F6;
+  --ink:#10161C; --ink-2:#33424F; --muted:#5B6B7A; --faint:#8494A2;
+  --rule:#DFE5EA; --rule-2:#C9D3DA;
+  --accent:#14556E; --accent-soft:#E3EFF4; --accent-ink:#0E3C4E;
+  --ok:#0B6E4F; --ok-soft:#E1F1EA;
+  --wait:#8A5200; --wait-soft:#F8EEDC;
+  --gap:#A3231B; --gap-soft:#F9E6E4;
+  --shadow:0 1px 2px rgba(16,22,28,.05), 0 6px 18px -12px rgba(16,22,28,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1317; --raised:#131C22; --sunk:#101820;
+    --ink:#E6ECF1; --ink-2:#BDCAD4; --muted:#8DA0AE; --faint:#6C7F8D;
+    --rule:#202C35; --rule-2:#2C3B46;
+    --accent:#66B8D6; --accent-soft:#12303C; --accent-ink:#9AD3E8;
+    --ok:#4FC49A; --ok-soft:#0F2C24;
+    --wait:#D9A55B; --wait-soft:#2E2314;
+    --gap:#E8837A; --gap-soft:#2E1817;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1317; --raised:#131C22; --sunk:#101820;
+  --ink:#E6ECF1; --ink-2:#BDCAD4; --muted:#8DA0AE; --faint:#6C7F8D;
+  --rule:#202C35; --rule-2:#2C3B46;
+  --accent:#66B8D6; --accent-soft:#12303C; --accent-ink:#9AD3E8;
+  --ok:#4FC49A; --ok-soft:#0F2C24;
+  --wait:#D9A55B; --wait-soft:#2E2314;
+  --gap:#E8837A; --gap-soft:#2E1817;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 28px 120px}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:1px solid var(--rule); margin-bottom:44px; padding:56px 0 30px}
+.kicker{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11.5px; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin:0 0 18px
+}
+h1{
+  font-family:"IBM Plex Serif",Georgia,serif; font-weight:600;
+  font-size:clamp(2.1rem,5.2vw,3.15rem); line-height:1.08; letter-spacing:-.02em;
+  margin:0 0 16px; text-wrap:balance;
+}
+.standfirst{font-size:1.09rem; color:var(--ink-2); max-width:64ch; margin:0 0 26px}
+.metaline{
+  display:flex; flex-wrap:wrap; gap:8px 22px; font-family:"IBM Plex Mono",monospace;
+  font-size:12.5px; color:var(--muted);
+}
+.metaline b{color:var(--ink-2); font-weight:500}
+
+/* ---------- headings ---------- */
+h2{
+  font-size:1.42rem; font-weight:600; letter-spacing:-.012em; margin:0 0 6px;
+  text-wrap:balance;
+}
+h3{font-size:1.06rem; font-weight:600; margin:30px 0 8px; letter-spacing:-.005em}
+h4{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; font-weight:600;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--muted);
+  margin:26px 0 10px;
+}
+p{margin:0 0 14px; max-width:70ch}
+a{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+strong{font-weight:600}
+code{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.865em;
+  background:var(--sunk); padding:.12em .4em; border-radius:3px; color:var(--ink-2);
+  border:1px solid var(--rule);
+}
+
+/* ---------- status dashboard ---------- */
+.board{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px; margin:0 0 20px}
+.stat{
+  background:var(--raised); border:1px solid var(--rule); border-radius:9px;
+  padding:16px 17px; box-shadow:var(--shadow); border-top:3px solid var(--tone,var(--rule-2));
+}
+.stat .n{
+  font-family:"IBM Plex Mono",monospace; font-size:1.85rem; font-weight:600;
+  font-variant-numeric:tabular-nums; letter-spacing:-.02em; color:var(--tone,var(--ink)); line-height:1.1;
+}
+.stat .l{font-size:12.5px; color:var(--muted); margin-top:5px; line-height:1.45}
+.t-ok{--tone:var(--ok)} .t-wait{--tone:var(--wait)} .t-gap{--tone:var(--gap)} .t-acc{--tone:var(--accent)}
+
+/* ---------- chips ---------- */
+.chip{
+  display:inline-flex; align-items:center; gap:6px; font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  padding:2.5px 8px; border-radius:100px; white-space:nowrap; vertical-align:middle;
+}
+.c-ok{background:var(--ok-soft); color:var(--ok)}
+.c-wait{background:var(--wait-soft); color:var(--wait)}
+.c-gap{background:var(--gap-soft); color:var(--gap)}
+.c-acc{background:var(--accent-soft); color:var(--accent-ink)}
+
+/* ---------- steps ---------- */
+.step{
+  display:grid; grid-template-columns:64px 1fr; gap:22px;
+  padding:34px 0; border-top:1px solid var(--rule);
+}
+.step:first-of-type{border-top:2px solid var(--rule-2)}
+.num{
+  font-family:"IBM Plex Serif",Georgia,serif; font-size:2.5rem; font-weight:400;
+  color:var(--faint); line-height:.95; font-variant-numeric:lining-nums tabular-nums;
+}
+.step-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:10px}
+@media(max-width:640px){
+  .step{grid-template-columns:1fr; gap:8px}
+  .num{font-size:1.5rem}
+}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto; margin:14px 0 18px; border:1px solid var(--rule); border-radius:9px; background:var(--raised)}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:520px}
+th{
+  text-align:left; font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+  padding:11px 14px; border-bottom:1px solid var(--rule-2); white-space:nowrap; background:var(--sunk);
+}
+td{padding:10px 14px; border-bottom:1px solid var(--rule); vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; white-space:nowrap}
+td code{background:none; border:none; padding:0; font-size:.92em}
+tbody tr:hover{background:var(--sunk)}
+.sum td{font-weight:600; background:var(--sunk)}
+
+/* ---------- callout ---------- */
+.note{
+  border-left:3px solid var(--tone,var(--accent)); background:var(--raised);
+  padding:15px 18px; margin:18px 0; border-radius:0 8px 8px 0;
+  border-top:1px solid var(--rule); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule);
+}
+.note p:last-child{margin-bottom:0}
+.note .hd{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--tone,var(--accent)); margin:0 0 7px;
+}
+.n-gap{--tone:var(--gap)} .n-wait{--tone:var(--wait)} .n-ok{--tone:var(--ok)}
+
+/* ---------- code block ---------- */
+pre{
+  background:var(--sunk); border:1px solid var(--rule); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; margin:14px 0;
+  font-family:"IBM Plex Mono",monospace; font-size:12.8px; line-height:1.65; color:var(--ink-2);
+}
+pre code{background:none; border:none; padding:0; font-size:1em}
+
+/* ---------- lists ---------- */
+ul,ol{margin:0 0 14px; padding-left:22px; max-width:70ch}
+li{margin-bottom:6px}
+li::marker{color:var(--faint)}
+
+.section{padding:38px 0 4px; border-top:1px solid var(--rule); margin-top:34px}
+.section > .lead{color:var(--ink-2); max-width:68ch; margin-bottom:6px}
+.foot{margin-top:56px; padding-top:22px; border-top:1px solid var(--rule); font-size:13px; color:var(--muted)}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="kicker">Readiness dossier &middot; steg 1 av 3</p>
+  <h1>Norsk-first Qwen3.8-27B</h1>
+  <p class="standfirst">Everything verified, everything missing, and what to do next — before a single
+  irreversible training run begins. Every figure here was checked against live sources or measured on the box.</p>
+  <div class="metaline">
+    <span><b>Target</b> Qwen3.8-27B → Apache 2.0 on HuggingFace</span>
+    <span><b>Hardware</b> 1 × RTX PRO 6000 Blackwell, 96 GB</span>
+    <span><b>Verified</b> 30 Aug 2026</span>
+  </div>
+</header>
+
+<!-- ============ STATE OF PLAY ============ -->
+<section>
+  <h2>State of play</h2>
+  <p class="lead">Four things gate the first training run. Two are cleared, two are not.</p>
+
+  <div class="board">
+    <div class="stat t-ok"><div class="n">10/10</div><div class="l">Environment checks passed, including the Gated-DeltaNet kernel stop condition</div></div>
+    <div class="stat t-ok"><div class="n">16/48/64</div><div class="l">LoRA layers verified adapted — self-attn / linear-attn / MLP</div></div>
+    <div class="stat t-wait"><div class="n">225 GB</div><div class="l">Disk free, down from 270. SFT path needs ~197</div></div>
+    <div class="stat t-gap"><div class="n">91 GB</div><div class="l">VRAM held by other work. All GPU steps blocked</div></div>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Blocker</th><th>Status</th><th>Needed from</th><th>Unblocks</th></tr></thead>
+    <tbody>
+      <tr><td>External SSD, 2 TB</td><td><span class="chip c-wait">Tomorrow</span></td><td>Purchase</td><td>Step 4 — CPT corpora (542 GB + tokenised)</td></tr>
+      <tr><td>Exclusive GPU access</td><td><span class="chip c-wait">On request</span></td><td>Free the card</td><td>Steps 3, 5, 6, 7</td></tr>
+      <tr><td><code>mimir-instruction</code> licence</td><td><span class="chip c-gap">Unasked</span></td><td>Email Mímir</td><td>4,947 human-authored rows</td></tr>
+      <tr><td>NDLA / Målfrid licences</td><td><span class="chip c-gap">Unasked</span></td><td>Email NB</td><td>230,986 parallel nb↔nn rows</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note n-ok">
+    <p class="hd">The single most valuable thing already verified</p>
+    <p>Unsloth's vendored Gated-DeltaNet Triton kernels are <strong>active on sm_120</strong>. Had they
+    silently fallen back to pure PyTorch, 48 of the model's 64 layers would run an unoptimised path and a
+    multi-day run would have had unpredictable duration. This was the designated stop condition; it is cleared.</p>
+  </div>
+</section>
+
+<!-- ============ THE MACHINE ============ -->
+<section class="section">
+  <h2>What we have</h2>
+  <p class="lead">Measured on the box, not assumed.</p>
+
+  <h4>Hardware — brynje@192.168.0.74</h4>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Component</th><th>Value</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>GPU</td><td>RTX PRO 6000 Blackwell, 97,887 MiB, sm_120</td><td>Fits bf16 LoRA on 27.8 B params; will not fit full-parameter CPT</td></tr>
+      <tr><td>Driver / CUDA</td><td>595.71.05 / CUDA 13.2</td><td>Back-compatible with the torch 2.11 cu129 wheels Unsloth requires</td></tr>
+      <tr><td>System RAM</td><td>60 GB total, ~38 GB available</td><td>Enough — Unsloth merges shard-by-shard on GPU, never loading 56 GB into RAM</td></tr>
+      <tr><td>CPU</td><td>32 cores</td><td>Comfortable for tokenisation and dataloading</td></tr>
+      <tr><td>Internal disk</td><td>916 GB, <strong>225 GB free</strong></td><td>Shrinking — was 270 GB. SFT path needs ~197 GB</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Training environment — <code>~/.venvs/nbqwen</code></h4>
+  <p>Isolated from the existing <code>vllm</code> and <code>vllm-omni</code> venvs, which keep serving other
+  workloads on torch 2.13. Unsloth pins <code>torch&lt;2.12</code>, so this venv brings its own.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Package</th><th>Version</th><th>Package</th><th>Version</th></tr></thead>
+    <tbody>
+      <tr><td><code>torch</code></td><td>2.11.0+cu129</td><td><code>transformers</code></td><td>5.5.0</td></tr>
+      <tr><td><code>triton</code></td><td>3.6.0</td><td><code>trl</code></td><td>0.24.0</td></tr>
+      <tr><td><code>unsloth</code></td><td>2026.8.22</td><td><code>peft</code></td><td>0.20.0</td></tr>
+      <tr><td><code>unsloth_zoo</code></td><td>2026.8.16</td><td><code>xformers</code></td><td>0.0.35</td></tr>
+      <tr><td><code>accelerate</code></td><td>1.14.0</td><td><code>datasets</code></td><td>4.3.0</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>transformers 5.5.0 is Unsloth's own declared ceiling (<code>&lt;=5.5.0</code>) and does ship full
+  <code>qwen3_5</code> modeling — the pairing is intentional, not a stale install.</p>
+
+  <h4>The base model</h4>
+  <p><a href="https://huggingface.co/Qwen/Qwen3.8-27B">Qwen/Qwen3.8-27B</a> ·
+  <a href="https://huggingface.co/unsloth/Qwen3.8-27B">unsloth/Qwen3.8-27B</a> — Apache 2.0, 55.6 GB bf16,
+  1,199 tensors. Confirmed to be a new weight release on the <strong>Qwen3.5 architecture</strong>
+  (<code>Qwen3_5ForConditionalGeneration</code>); its config is identical to Qwen3.5-27B on every structural
+  hyperparameter, so all <code>qwen3_5</code> tooling support transfers by construction.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Property</th><th>Value</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Layers</td><td>64 = 48 linear-attention (Gated DeltaNet) + 16 full-attention</td><td>The hybrid split is what the LoRA config must target correctly</td></tr>
+      <tr><td>Hidden / intermediate</td><td>5120 / 17408</td><td></td></tr>
+      <tr><td><code>attn_output_gate</code></td><td><code>true</code> — <code>q_proj</code> is [12288, 5120]</td><td>Output gate fused into q_proj; quantising a multiplicative gate is risky, so self-attn stays bf16 in FP8</td></tr>
+      <tr><td>MTP head</td><td>1 layer, 15 tensors</td><td>transformers never instantiates it — must survive the merge or speculative decoding breaks</td></tr>
+      <tr><td>Vision tower</td><td>depth 27, 110 Linear modules</td><td>Named <code>attn.qkv</code> / <code>mlp.linear_fc1</code> — no name collision with LoRA targets, so it genuinely stays frozen</td></tr>
+      <tr><td>Context</td><td>262,144</td><td></td></tr>
+      <tr><td><code>mamba_ssm_dtype</code></td><td><code>float32</code></td><td>GDN recurrent state runs fp32 across 48 layers — a memory cost a plain transformer budget would miss</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ DEFECTS ============ -->
+<section class="section">
+  <h2>Defects found in the research plan</h2>
+  <p class="lead">The handover document was substantially right on architecture and licensing. Four things
+  in it would have damaged the run — one of them invisibly.</p>
+
+  <div class="note n-gap">
+    <p class="hd">Critical — the defect that would not have shown up in a loss curve</p>
+    <p>The proposed LoRA config targets <code>q_proj/k_proj/v_proj/o_proj</code>, which exist in only
+    <strong>16 of 64 layers</strong>. The other 48 are Gated DeltaNet and use
+    <code>linear_attn.{in_proj_qkv, in_proj_z, out_proj}</code>. As written it adapts 256 modules and gives
+    token-mixing adaptation to 16/64 layers; corrected, it adapts 400 and covers 64/64 —
+    <strong>144 GDN projections recovered</strong>.</p>
+    <p>Because both configs still adapt all 64 MLPs, every layer keeps learning and the loss curve looks
+    entirely normal. Nothing in the training output would reveal that three-quarters of the model was mixing
+    tokens with frozen projections. Verified empirically on a meta-device build; the corrected config now
+    asserts 16/48/64 before training starts.</p>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Defect</th><th>Severity</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>LoRA misses 48 GDN layers</td><td><span class="chip c-gap">Critical</span></td><td>Corrected targets, asserted by script</td></tr>
+      <tr><td><code>aya_dataset</code> claimed as the Norwegian source</td><td><span class="chip c-gap">Critical</span></td><td>It contains <strong>zero</strong> Norwegian across 70 languages. Removed</td></tr>
+      <tr><td><code>FastLanguageModel</code> as the loader</td><td><span class="chip c-wait">Medium</span></td><td>Arch is a VLM — must use <code>FastVisionModel</code></td></tr>
+      <tr><td>MTP head handling</td><td><span class="chip c-wait">Medium</span></td><td>Suspected LoRA leak was tested and disproved; real risk is the 15 <code>mtp.*</code> tensors being dropped on merge</td></tr>
+      <tr><td>FP8 recipe prescribes calibration</td><td><span class="chip c-acc">Low</span></td><td><code>FP8_DYNAMIC</code> needs none; <code>re:.*mlp.gate$</code> matches nothing in this dense model</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section class="section">
+  <h2>The data</h2>
+  <p class="lead">A sweep of 884 datasets across language filters, 20 organisation catalogues and 8 keyword
+  searches. The earlier claim that "only 43k Norwegian rows exist" was far too pessimistic.</p>
+
+  <h3>Downloaded and verified — 3.7 GB</h3>
+
+  <h4>The headline find</h4>
+  <p><a href="https://huggingface.co/datasets/norallm/normistral-11b-thinking-training">norallm/normistral-11b-thinking-training</a>
+  — Apache 2.0, 3.1 GB. The training data behind NorMistral-11B-thinking, released as a dataset. On disk at <code>/home/brynje/nbqwen-data/datasets/norallm__normistral-11b-thinking-training/</code>.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Slice</th><th class="n">Rows</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Total</td><td class="n">2,316,940</td><td>Schema <code>{prompt, target, language, original_prompt}</code></td></tr>
+      <tr><td>Bokmål prompts</td><td class="n">1,157,495</td><td>Translated by NorMistral, a Norwegian-specialised model</td></tr>
+      <tr><td><strong>Nynorsk prompts</strong></td><td class="n"><strong>1,112,060</strong></td><td>Revises the earlier "1,860 rows" estimate by three orders of magnitude</td></tr>
+      <tr><td>With a reference target</td><td class="n">1,633,201</td><td>Target is often the <em>English</em> original response</td></tr>
+      <tr><td>Verifiable math</td><td class="n">449,294</td><td>Checkable answer values — enables rejection sampling</td></tr>
+      <tr><td>Code with solutions</td><td class="n">414,489</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note n-wait">
+    <p class="hd">Read this correctly</p>
+    <p>This is an <strong>RL prompt set, not 2.3 M ready-made SFT pairs</strong>. Its value is that the
+    <em>questions</em> are authentic Norwegian, so no model has to invent them — and for the 863,783 math and
+    code rows we can generate a response, check the answer, and discard failures.</p>
+  </div>
+
+  <h4>Norwegian instruction data on disk — 625 MB, 19 datasets</h4>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Dataset</th><th>Licence</th><th class="n">Rows</th><th>Character</th><th>On disk</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://huggingface.co/datasets/RuterNorway/OpenOrcaNo-15k">RuterNorway/OpenOrcaNo-15k</a></td><td>MIT</td><td class="n">15,000</td><td>CoT-style system prompts</td><td><code>RuterNorway__OpenOrcaNo-15k/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/Sprakbanken/Norwegian_idioms">Sprakbanken/Norwegian_idioms</a></td><td>CC0</td><td class="n">8,027</td><td>Nynorsk-bearing</td><td><code>Sprakbanken__Norwegian_idioms/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/nrk_quiz_qa">ltg/nrk_quiz_qa</a></td><td>MIT</td><td class="n">4,930</td><td>Native, nn 1,330</td><td><code>ltg__nrk_quiz_qa/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/norquad">ltg/norquad</a></td><td>CC0</td><td class="n">4,752</td><td>Human-authored extractive QA</td><td><code>ltg__norquad/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/noropenbookqa">ltg/noropenbookqa</a></td><td>MIT</td><td class="n">3,515</td><td><code>fact</code> field seeds native rationale</td><td><code>ltg__noropenbookqa/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/versae/magpie-qwen3-235B-A22B-bokmaal">versae/magpie-…-bokmaal</a></td><td>Apache 2.0</td><td class="n">2,000</td><td>Magpie template</td><td><code>versae__magpie-qwen3-235B-A22B-bokmaal/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/RuterNorway/Fleurs-Alpaca-EN-NO">RuterNorway/Fleurs-Alpaca-EN-NO</a></td><td>CC-BY-4.0</td><td class="n">1,457</td><td>Translation pairs</td><td><code>RuterNorway__Fleurs-Alpaca-EN-NO/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/hhval/norwegian_qa">hhval/norwegian_qa</a></td><td>Apache 2.0</td><td class="n">1,095</td><td><strong>Språkrådet</strong> — the official language council</td><td><code>hhval__norwegian_qa/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/norcommonsenseqa">ltg/norcommonsenseqa</a></td><td>MIT</td><td class="n">1,093</td><td>Native</td><td><code>ltg__norcommonsenseqa/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/nortruthfulqa_mc">ltg/nortruthfulqa_mc</a> + <a href="https://huggingface.co/datasets/ltg/nortruthfulqa_gen">_gen</a></td><td>MIT</td><td class="n">1,016</td><td>Native</td><td><code>ltg__nortruthfulqa_{mc,gen}/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/norsummarize-instruct">norsummarize</a> + <a href="https://huggingface.co/datasets/ltg/norrewrite-instruct">norrewrite-instruct</a></td><td>MIT</td><td class="n">341</td><td>Natively instruction-shaped</td><td><code>ltg__nor{summarize,rewrite}-instruct/</code></td></tr>
+      <tr class="sum"><td>Subtotal, licence-clean</td><td></td><td class="n">43,226</td><td>1,860 native Nynorsk</td><td></td></tr>
+      <tr><td colspan="5" style="padding-top:14px"><span class="chip c-wait">Attribution assumed</span> &nbsp;licence unresolved — downloaded on the user's direction</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NorGLM/NO-ConvAI2">NorGLM/NO-ConvAI2</a></td><td>unknown</td><td class="n">282,596</td><td>MT PersonaChat, low value</td><td><code>NorGLM__NO-ConvAI2/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NbAiLab/norwegian-alpaca">NbAiLab/norwegian-alpaca</a></td><td><strong>NC upstream</strong></td><td class="n">51,942</td><td>Stanford Alpaca is cc-by-nc-4.0</td><td><code>NbAiLab__norwegian-alpaca/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NbAiLab/nb-smol-smoltalk2">NbAiLab/nb-smol-smoltalk2</a></td><td>none</td><td class="n">~460 MB</td><td>openhermes-derived</td><td><code>NbAiLab__nb-smol-smoltalk2/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/mimir-project/mimir-instruction">mimir-project/mimir-instruction</a></td><td>none</td><td class="n">4,947</td><td>Human-authored</td><td><code>mimir-project__mimir-instruction/</code></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NorGLM/NO-Multi-QA-Sum">NorGLM/NO-Multi-QA-Sum</a></td><td>NC + SA</td><td class="n">467</td><td>Multi-turn + CoT</td><td><code>NorGLM__NO-Multi-QA-Sum/</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Paths are relative to <code>/home/brynje/nbqwen-data/datasets/</code> on the gpu-box. Override the root with <code>NBQ_DATA</code>.</p>
+
+  <h3>Identified, not yet downloaded</h3>
+
+  <h4>Norwegian instruction &amp; QA</h4>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Dataset</th><th>Licence</th><th class="n">Rows</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://huggingface.co/datasets/clips/mqa">clips/mqa</a> <code>no-*</code></td><td><strong>CC0</strong></td><td class="n">~1.75 M</td><td>Real Norwegian FAQ/CQA from Norwegian sites with accepted answers — authentic register</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/KBLab/overlim">KBLab/overlim</a> <code>*_nb</code></td><td>CC-BY-4.0</td><td class="n">~1 M</td><td>NLU tasks in Bokmål — mnli 402k, qqp 404k, qnli 110k</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NbAiLab/maalfrid_parallel">NbAiLab/maalfrid_parallel</a></td><td>none</td><td class="n">274,267</td><td>Government text; nb↔nn 39,291</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NbAiLab/ndla_parallel_paragraphs">NbAiLab/ndla_parallel_paragraphs</a></td><td>per-row</td><td class="n">191,695</td><td>Professionally edited nb↔nn educational paragraphs</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/clips/mfaq">clips/mfaq</a> <code>no_flat</code></td><td><strong>CC0</strong></td><td class="n">37,711</td><td>Flat FAQ pairs</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ltg/nb-samtale-conversations">ltg/nb-samtale-conversations</a></td><td><strong>CC0</strong></td><td class="n">35 convs</td><td>Real transcribed conversation with dialect + orthography metadata</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note n-wait">
+    <p class="hd">Found, but narrower than its row count suggests</p>
+    <p><a href="https://huggingface.co/datasets/CohereLabs/xP3x">CohereLabs/xP3x</a> has 2.6 M Norwegian rows
+    under Apache 2.0 — and the Norwegian portion is <strong>100% machine-translation tasks</strong>
+    (1,223,481 FLORES + 77,126 Tatoeba). Prompts read <em>"A text in Igbo: … What's the text in Norwegian
+    Bokmål?"</em> The targets are human-quality Norwegian, but as SFT it teaches translation and nothing else.
+    Useful in small quantity; harmful at scale.</p>
+  </div>
+
+  <h4>English replay — 37 GB</h4>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Dataset</th><th>Licence</th><th class="n">GB</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M">open-thoughts/OpenThoughts3-1.2M</a></td><td>Apache 2.0</td><td class="n">28.19</td><td>Reasoning (QwQ-32B traces)</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/nvidia/OpenCodeInstruct">nvidia/OpenCodeInstruct</a></td><td>CC-BY-4.0</td><td class="n">6.86</td><td>Coding</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/HuggingFaceTB/smoltalk2">HuggingFaceTB/smoltalk2</a> — 7 named subsets</td><td>Apache 2.0</td><td class="n">1.46</td><td>Generalist + agentic traces</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/glaiveai/glaive-function-calling-v2">glaive-function-calling-v2</a></td><td>Apache 2.0</td><td class="n">0.27</td><td>112,960 rows</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ise-uiuc/Magicoder-Evol-Instruct-110K">Magicoder-Evol-Instruct-110K</a></td><td>Apache 2.0</td><td class="n">0.26</td><td>Coding</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/ise-uiuc/Magicoder-OSS-Instruct-75K">Magicoder-OSS-Instruct-75K</a></td><td>MIT</td><td class="n">0.20</td><td>Coding</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NousResearch/hermes-function-calling-v1">hermes-function-calling-v1</a></td><td>Apache 2.0</td><td class="n">0.07</td><td>11,578 rows</td></tr>
+      <tr class="sum"><td>Function-calling total in track</td><td></td><td class="n">133,617 rows</td><td>2.2× xlam, which was declined</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>The smoltalk2 trap:</strong> the repo is 87.7 GB with <em>no top-level licence</em>. Only seven
+  named subsets carry the Apache grant. The download script uses <code>allow_patterns</code> to fetch 1.46 GB.
+  Never resolve it bare.</p>
+
+  <h4>Norwegian pretraining corpora — 541.87 GB, all 7 byte-fetch verified</h4>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Corpus</th><th>Licence</th><th class="n">GB</th><th>Quality rank</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://huggingface.co/datasets/mimir-project/mimir-core">mimir-project/mimir-core</a></td><td>none</td><td class="n">260.48</td><td>6 — largest, unlicensed</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/HPLT/HPLT2.0_cleaned">HPLT2.0_cleaned</a> <code>nob</code>+<code>nno</code></td><td>CC0</td><td class="n">91.14</td><td>3 — cleaned crawl</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-2">fineweb-2</a> <code>nob</code>+<code>nno</code></td><td>ODC-BY</td><td class="n">85.52</td><td>4 — cleaned crawl</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/uonlp/CulturaX">uonlp/CulturaX</a> <code>no</code></td><td>none</td><td class="n">47.93</td><td>5 — mC4/OSCAR terms</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NbAiLab/NCC">NbAiLab/NCC</a></td><td>cc</td><td class="n">31.78</td><td>2 — National Library curated</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/danish-foundation-models/norwegian-dynaword">norwegian-dynaword</a></td><td><strong>CC0</strong></td><td class="n">16.68</td><td><strong>1 — curated, maintained</strong></td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/NbAiLab/NPSC">NbAiLab/NPSC</a></td><td>CC0</td><td class="n">8.33</td><td>Spoken register</td></tr>
+      <tr class="sum"><td>Total</td><td></td><td class="n">541.87</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>HPLT is 25.5 TB across 171 languages and fineweb-2 is multi-TB. <strong>Both must be fetched with a
+  language prefix.</strong> A ClamAV flag on CulturaX's <code>vi/vi_part_00035.parquet</code> is Vietnamese,
+  outside our <code>no/*</code> prefix, and pickle-clean — an expected false positive on crawl text.</p>
+
+  <h4>Machine-translated corpora — supplements only</h4>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Corpus</th><th>Licence</th><th class="n">Norwegian GB</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://huggingface.co/datasets/Helsinki-NLP/nemotron-cc-translated">Helsinki-NLP/nemotron-cc-translated</a></td><td><strong>CC0</strong></td><td class="n">333.59</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/HuggingFaceFW/finetranslations">HuggingFaceFW/finetranslations</a></td><td>ODC-BY</td><td class="n">286.24</td></tr>
+      <tr><td><a href="https://huggingface.co/datasets/Helsinki-NLP/fineweb-edu-translated">Helsinki-NLP/fineweb-edu-translated</a></td><td>ODC-BY</td><td class="n">192.52</td></tr>
+      <tr class="sum"><td>Total</td><td></td><td class="n">812.35</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note n-gap">
+    <p class="hd">Why these are not the core</p>
+    <p>These are machine-translated, and <strong>translationese is the same class of problem as the Danish
+    drift we are trying to fix</strong>. Adding 812 GB of MT Norwegian to continued pretraining risks
+    reinforcing unnatural Norwegian rather than correcting it. Native text is what fixes naturalness. If any
+    are used, <code>fineweb-edu-translated</code> has the best source material and
+    <code>nemotron-cc-translated</code> the cleanest licence.</p>
+  </div>
+</section>
+
+<!-- ============ THE PLAN ============ -->
+<section class="section">
+  <h2>The plan, step by step</h2>
+  <p class="lead">Seven steps. Steps 1 and 2 are done. The rest are ordered by dependency, not preference.</p>
+
+  <div class="step">
+    <div class="num">01</div>
+    <div>
+      <div class="step-head"><h2>Environment</h2><span class="chip c-ok">Done</span></div>
+      <p>Build an isolated venv and <em>prove</em> the Gated-DeltaNet kernels are active rather than assuming it.</p>
+      <p><strong>Result:</strong> all 10 checks in <code>scripts/r1_env_probe.py</code> pass —
+      <code>is_flash_linear_attention_available() == True</code> on sm_120, sm_120 present in
+      <code>torch.cuda.get_arch_list()</code>, bf16 matmul finite, Triton compiles, <code>qwen3_5</code>
+      present in both Unsloth's FLA prefix list and its <code>FORCE_FLOAT32</code> list.</p>
+      <p>That last item confirms bf16 is <em>mandatory</em>, not a preference: Unsloth's own comment reads
+      <em>"Qwen3.5 GDN layers produce NaN grad norms in float16 training."</em></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">02</div>
+    <div>
+      <div class="step-head"><h2>LoRA targeting</h2><span class="chip c-ok">Done</span></div>
+      <p>The highest-value check in the whole readiness phase, because the failure mode is invisible.
+      Runs on a meta-device build — no weights, no free GPU needed.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Family</th><th class="n">Layers</th><th>Modules targeted</th></tr></thead>
+        <tbody>
+          <tr><td><code>self_attn</code></td><td class="n">16</td><td><code>q_proj k_proj v_proj o_proj</code></td></tr>
+          <tr><td><code>linear_attn</code></td><td class="n">48</td><td><code>in_proj_qkv in_proj_z out_proj</code></td></tr>
+          <tr><td><code>mlp</code></td><td class="n">64</td><td><code>gate_proj up_proj down_proj</code></td></tr>
+          <tr class="sum"><td>Trainable outside the decoder</td><td class="n">0</td><td>No <code>visual.*</code>, no <code>mtp.*</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Deliberately excluded: <code>in_proj_a</code> / <code>in_proj_b</code> (48×5120 per-head gates — too
+      small for a meaningful rank-32 update and load-bearing for GDN state), <code>conv1d</code>,
+      <code>A_log</code>, <code>dt_bias</code>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">03</div>
+    <div>
+      <div class="step-head"><h2>Capacity &amp; baseline</h2><span class="chip c-wait">Needs GPU</span></div>
+      <p>Load the model in bf16 via <code>FastVisionModel</code>, measure peak VRAM at the intended sequence
+      length, and — before any weights move — <strong>freeze an evaluation baseline</strong>.</p>
+      <div class="note n-gap">
+        <p class="hd">Irrecoverable if skipped</p>
+        <p>The baseline must include a <strong>vision smoke set of 5–10 images</strong>. Once training starts,
+        the untouched base model is gone, and there is no way to tell whether text-only tuning degraded
+        vision-grounded instruction following. With two LoRA stages now planned, that is two chances to damage
+        vision alignment.</p>
+      </div>
+      <p>Also decide the contamination policy: most of our Norwegian data is repurposed <em>benchmark</em>
+      data. <code>nb-global-mmlu</code> must stay entirely out of training, and NorQA test splits must be
+      quarantined, or the baseline measures nothing.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">04</div>
+    <div>
+      <div class="step-head"><h2>Acquire the corpora</h2><span class="chip c-wait">Needs SSD</span></div>
+      <p>Mount the drive, point <code>NBQ_DATA</code> at it, and fetch 541.87 GB of native Norwegian.</p>
+      <pre><code>export NBQ_DATA=/mnt/ssd/nbqwen-data
+~/.venvs/nbqwen/bin/python ~/r4_download.py cpt</code></pre>
+      <p>Then dedupe, quality-filter and tokenise. Quality order: dynaword → NCC → HPLT → fineweb-2 →
+      CulturaX → mimir-core.</p>
+      <p><strong>Sizing:</strong> 542 GB raw, and tokenised copies typically need a similar amount again.
+      <strong>2 TB recommended</strong>, with headroom for checkpoints.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">05</div>
+    <div>
+      <div class="step-head"><h2>LoRA-CPT</h2><span class="chip c-wait">Blocked</span></div>
+      <p>Continued pretraining on native Norwegian. This is the step that raises the ceiling everything else
+      depends on — and the step that addresses the Danish-drift problem at its source.</p>
+      <div class="note n-gap">
+        <p class="hd">Full-parameter CPT is hardware-blocked, and no SSD changes that</p>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Config</th><th class="n">GB needed</th></tr></thead>
+          <tbody>
+            <tr><td>AdamW fp32 (standard)</td><td class="n">444.8</td></tr>
+            <tr><td>8-bit Adam + fp32 master <em>(what we would want)</em></td><td class="n">278.0</td></tr>
+            <tr><td>8-bit Adam, no fp32 master <em>(unsafe here — NaN-prone GDN)</em></td><td class="n">166.8</td></tr>
+            <tr class="sum"><td>VRAM available</td><td class="n">96.0</td></tr>
+            <tr class="sum"><td>VRAM + 64 GB host RAM</td><td class="n">160.0</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>NVMe offload lifts the capacity ceiling but not the bandwidth one: streaming 8 bytes/param costs
+        <strong>~18.5 s per optimizer step</strong> from NVMe against 0.12 s on-card. A multi-day run becomes
+        a multi-month one.</p>
+      </div>
+      <p><strong>High-rank LoRA-CPT is the right tool, not a consolation.</strong> It fits on-card, runs at
+      full speed, consumes the whole corpus — and forgets far less, which is the actual requirement. Settings
+      that differ from the SFT stage:</p>
+      <ul>
+        <li><strong>r = 128–256</strong>, not 32. Rank is the capacity knob and CPT is where it matters.</li>
+        <li><strong>Include <code>embed_tokens</code> and <code>lm_head</code></strong> — Norwegian token statistics differ from the base mix.</li>
+        <li>All three module families, per step 2.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">06</div>
+    <div>
+      <div class="step-head"><h2>Build the SFT mixture</h2><span class="chip c-wait">Blocked</span></div>
+      <p>Generate <em>after</em> CPT, not before — Magpie can only surface Norwegian as good as the model's
+      latent Norwegian, and CPT is what raises that. Four sources, in descending order of authenticity:</p>
+      <ol>
+        <li><strong>Real Norwegian, real answers.</strong> The <code>clips/mqa</code> CC0 FAQ corpus and the licence-clean instruction sets. No generation at all.</li>
+        <li><strong>Instruction backtranslation</strong> over NDLA and Målfrid — human-written Norwegian as the <em>response</em>, only the question generated.</li>
+        <li><strong>Verified rejection sampling</strong> over the 863,783 math and code prompts with checkable targets. Generate, check, discard failures.</li>
+        <li><strong>Magpie</strong> for the remainder, seeded with the 2.3 M real prompts rather than invented ones.</li>
+      </ol>
+      <p>Filter everything generated through
+      <a href="https://huggingface.co/datasets/NbAiLab/nbnn_language_detection">nbnn_language_detection</a>
+      (Apache 2.0) to catch drift, including Danish-flavoured output. Cover Nynorsk deliberately — 1.1 M
+      prompts exist, but it will not emerge from Bokmål-seeded generation.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">07</div>
+    <div>
+      <div class="step-head"><h2>SFT, merge, serve</h2><span class="chip c-wait">Blocked</span></div>
+      <p>LoRA-SFT on the mixture, then merge to bf16 safetensors (~56 GB), then quantise.</p>
+      <ul>
+        <li><strong>Merge</strong> is shard-streaming and GPU-accelerated — the full model is never resident in host RAM. Verify the 15 <code>mtp.*</code> tensors survive bit-identical, or speculative decoding breaks.</li>
+        <li><strong>FP8_DYNAMIC</strong> needs no calibration data. Hold <code>self_attn</code>, <code>linear_attn</code>, <code>visual.*</code>, <code>mtp.*</code> and <code>lm_head</code> in bf16; the MLPs supply nearly all the compression.</li>
+        <li><strong>vLLM 0.27.1</strong> is already on the box with full <code>qwen3_5</code> support. Start at <code>--max-num-seqs 8</code> — each decode sequence needs a Mamba cache block.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPECT ============ -->
+<section class="section">
+  <h2>What to expect</h2>
+  <p class="lead">Honest ceilings, not projections.</p>
+
+  <h3>What this should achieve</h3>
+  <p>A 27 B model that answers in fluent Norwegian by default, in both written standards, while keeping
+  English, coding, reasoning, function calling and vision largely intact. LoRA's constrained update is what
+  makes that preservation structural rather than something you tune for — which is precisely why it is the
+  right choice here and not merely the feasible one.</p>
+
+  <h3>What it will not achieve</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Ceiling</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Not equal to full-parameter CPT</td><td>LoRA absorbs new <em>knowledge</em> less well than full fine-tuning. It is strongest on style, register and fluency — which is most of what "natively Norwegian rather than a translator" means, but not all of it.</td></tr>
+      <tr><td>Danish drift reduced, not guaranteed eliminated</td><td>CPT on native text attacks it at the source and generated data is filtered for it, but the base model's tendency is real and measurable. Sample and judge; do not assume.</td></tr>
+      <tr><td>Nynorsk weaker than Bokmål</td><td>1.1 M prompts exist but the native instruction core is 1,860 rows. Nynorsk needs deliberate treatment or it regresses to Bokmål.</td></tr>
+      <tr><td>Multi-turn is the thinnest capability</td><td>No native Norwegian multi-turn SFT corpus exists at any licence. It has to be generated.</td></tr>
+      <tr><td>Self-distillation ceiling</td><td>A model trained largely on its own output is bounded by the CPT stage. This is the strongest argument for doing CPT properly rather than minimally.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Timeline, once unblocked</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Stage</th><th>Estimate</th><th>Reversible?</th></tr></thead>
+    <tbody>
+      <tr><td>Corpus download + tokenise</td><td>1–2 days</td><td>Yes</td></tr>
+      <tr><td>Baseline eval incl. vision</td><td>0.5 day</td><td>Yes — but only <em>before</em> training</td></tr>
+      <tr><td>LoRA-CPT</td><td>Several days, token-budget dependent</td><td><strong>No</strong></td></tr>
+      <tr><td>Data generation + filtering</td><td>1–2 days</td><td>Yes</td></tr>
+      <tr><td>LoRA-SFT</td><td>1–2 days</td><td><strong>No</strong></td></tr>
+      <tr><td>Merge + FP8 + serve</td><td>1 day</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Two irreversible stages now, not one. That raises the value of the frozen baseline and argues for an
+  eval checkpoint <em>between</em> CPT and SFT, to catch forgetting while it is still fixable.</p>
+
+  <h3>Open questions</h3>
+  <ul>
+    <li><strong>Attribution assumed sufficient.</strong> Strong for CC-BY/ODC-BY, defensible for unlicensed sets, weak for NC and ShareAlike — which are not attribution terms at all. Needed before publication, not before training.</li>
+    <li><strong>How much Norwegian may be self-generated?</strong> Defensible, and how NB built their data too — but it is a different model from one trained on human-authored Norwegian.</li>
+    <li><strong>Token budget for CPT and SFT.</strong> Unstated so far, which is why every duration estimate here is a range.</li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <p>Verified 30 August 2026 against live sources and the gpu-box. This document lives at <code>docs/PLAN.html</code>; open it directly in a browser. Supporting documentation:
+  <code>docs/ROADMAP.md</code>, <code>docs/ISSUES.md</code>, <code>docs/BUGS.md</code>,
+  <code>docs/data_sources.md</code>, <code>docs/norwegian_data_inventory.md</code>,
+  <code>docs/license_manifest.csv</code> (43 rows, provenance on every entry).</p>
+</footer>
+
+</div>
